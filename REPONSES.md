@@ -42,6 +42,15 @@ La vérification côté application reste utile, mais pour une autre raison : af
 
 ## Question 8
 
+Non. L'administration est faite pour le personnel de confiance qui gère les données : les responsables du matériel, qui tiennent le catalogue à jour et traitent les demandes. Il faut un compte `is_staff` et des permissions pour y entrer.
+
+Elle ne convient pas aux étudiants qui réservent :
+
+- **Droits trop larges** : les permissions portent par défaut sur tout un modèle. Un étudiant autorisé à modifier les réservations pourrait modifier celles des autres, choisir un autre emprunteur ou valider sa propre demande.
+- **Pas de parcours métier** : elle montre les tables et leurs champs. Elle ne propose pas les matériels libres à une date donnée et, telle quelle, n'empêche pas deux réservations qui se chevauchent.
+
+Les étudiants ont donc besoin de vraies pages sur le site, où l'emprunteur est l'utilisateur connecté, où le statut n'est pas modifiable et où les règles de réservation sont appliquées.
+
 
 ## Question 9
 
