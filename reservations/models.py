@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.validators import RegexValidator
 from django.db import models
 from django.urls import reverse
@@ -53,3 +54,33 @@ class Materiel(models.Model):
 
     def get_absolute_url(self):
         return reverse("reservations:materiel", args=[self.reference])
+
+    def en_dict(self):
+        """Le matériel tel que l'API le présente."""
+        return {
+            "reference": self.reference,
+            "nom": self.nom,
+            "categorie": self.categorie.slug,
+            "en_service": self.etat == self.Etat.EN_SERVICE,
+        }
+
+
+class Reservation(models.Model):
+    class Statut(models.TextChoices):
+        EN_ATTENTE = "en_attente", "En attente"
+        VALIDEE = "validee", "Validée"
+        REFUSEE = "refusee", "Refusée"
+        ANNULEE = "annulee", "Annulée"
+
+    materiel = models.ForeignKey(
+        Materiel, on_delete=models.PROTECT, verbose_name="matériel"
+    )
+    emprunteur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    debut = models.DateField("début")
+    fin = models.DateField()
+    motif = models.CharField(max_length=200)
+    statut = models.CharField(max_length=20, choices=Statut, default=Statut.EN_ATTENTE)
+    creee_le = models.DateTimeField("créée le", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "réservation"

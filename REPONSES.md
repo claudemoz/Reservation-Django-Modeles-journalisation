@@ -10,11 +10,24 @@ Binôme :
 
 ## Question 3
 
+Seulement `api_liste` et `api_detail`, parce qu'elles utilisaient `asdict`, réservé aux dataclass : elles appellent maintenant `materiel.en_dict()`. `catalogue`, `par_categorie` et `fiche` n'ont pas changé.
+
+Les vues ne savaient pas d'où venaient les données : elles passaient déjà par `chercher`, `filtrer` et `compter_par_categorie`. Comme ces fonctions gardent leur nom, leurs paramètres et leur exception, on peut remplacer la liste Python par l'ORM sans toucher à leurs appelants.
+
 
 ## Question 4
 
+10 requêtes au lieu d'une (`Expected to perform 1 queries but 10 were done`).
+
+1 requête lit les 9 matériels, puis `en_dict()` lit `self.categorie.slug` pour chacun, ce qui déclenche à chaque fois une requête pour charger la catégorie : 1 + 9 = 10. C'est le problème « N+1 ». Il y a une requête par matériel, même quand plusieurs partagent la même catégorie, car chaque objet a son propre cache. `select_related("categorie")` fait une jointure SQL et ramène tout en une seule requête.
+
 
 ## Question 5
+
+Pas à l'appel de `filtrer()` : un QuerySet est paresseux, il ne fait que décrire la requête. Elle part quand on a besoin des résultats, ici quand on le parcourt :
+
+- pour les pages HTML, au `{% for materiel in materiels %}` du template, pendant le `render()` ;
+- pour l'API, à la compréhension de liste de `api_liste`.
 
 
 ## Question 6
