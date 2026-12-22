@@ -54,8 +54,21 @@ Les étudiants ont donc besoin de vraies pages sur le site, où l'emprunteur est
 
 ## Question 9
 
+Parce que l'application fonctionne comme prévu : un matériel déjà pris est un cas normal, que le code sait traiter. `WARNING` signale un fait à surveiller, par exemple beaucoup de refus sur le même matériel, qui indiqueraient qu'il en faudrait un deuxième.
+
+`ERROR` est réservé à ce qui a échoué et demande une intervention : base inaccessible, exception imprévue. Si chaque refus était une `ERROR`, les vraies pannes seraient noyées dans le journal.
 
 ## Question 10
 
+Une double réservation. Les deux demandes vérifient en même temps, voient toutes les deux la caméra libre, puis créent chacune leur réservation. La transaction seule ne suffit pas, car aucune des deux ne voit ce que l'autre n'a pas encore validé. La contrainte de C.2 n'aide pas non plus : elle ne regarde qu'une réservation à la fois.
+
+Avec `select_for_update()`, la première demande verrouille la ligne du matériel. La seconde attend la fin de la transaction, vérifie ensuite, voit la réservation et reçoit `MaterielIndisponible`.
+
+Remarque : SQLite ne sait pas verrouiller une ligne et Django y ignore `select_for_update()`. Le verrou prend son effet avec PostgreSQL ou MySQL, par exemple.
 
 ## Question 11
+
+1. Les mots de passe, et plus généralement les secrets : jetons, clés d'API, identifiants de session.
+2. Les données personnelles ou sensibles : numéro de carte bancaire, données de santé, adresse.
+
+Un journal est un fichier en clair, conservé longtemps, copié et lu par plusieurs personnes. C'est pourquoi `reserver()` n'y écrit que l'identifiant de l'utilisateur, sans son nom ni le motif de la réservation.

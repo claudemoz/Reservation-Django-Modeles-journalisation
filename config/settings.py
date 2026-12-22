@@ -121,3 +121,39 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# Journalisation : le journal « reservations » va dans la console et dans un fichier.
+LOGS_DIR = BASE_DIR / 'logs'
+LOGS_DIR.mkdir(exist_ok=True)
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'detaille': {
+            'format': '{asctime} {levelname} {name} {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'detaille',
+        },
+        'fichier': {
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': LOGS_DIR / 'campus.log',
+            'maxBytes': 1_000_000,
+            'backupCount': 5,
+            'encoding': 'utf-8',
+            'formatter': 'detaille',
+        },
+    },
+    'loggers': {
+        'reservations': {
+            'handlers': ['console', 'fichier'],
+            'level': 'INFO',
+        },
+    },
+}
