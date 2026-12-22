@@ -32,6 +32,10 @@ Pas à l'appel de `filtrer()` : un QuerySet est paresseux, il ne fait que décri
 
 ## Question 6
 
+Une vérification dans la vue ne protège que cette vue. Les données peuvent aussi arriver par l'administration, une commande, le shell, `loaddata`, un autre service ou du SQL direct. La contrainte s'applique à toutes ces écritures, même si on oublie la vérification ou si le code contient un bug : une période inversée lève une `IntegrityError` et n'est jamais enregistrée.
+
+La vérification côté application reste utile, mais pour une autre raison : afficher un message clair à l'utilisateur au lieu d'une erreur 500. Les deux se complètent.
+
 
 ## Question 7
 
